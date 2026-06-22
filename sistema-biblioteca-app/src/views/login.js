@@ -16,8 +16,35 @@ class Login extends React.Component {
   };
 
   logar = () => {
-    mensagemSucesso(`Usuário ${this.state.login} logado com sucesso!`);
-  };
+  fetch("http://localhost:8082/api/v1/usuarios/auth", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      login: this.state.login,
+      senha: this.state.senha,
+    }),
+  })
+    .then((res) => {
+      if (!res.ok) {
+        throw new Error("Login inválido");
+      }
+      return res.json();
+    })
+    .then((data) => {
+       localStorage.setItem("token", data.token);
+  localStorage.setItem("login", data.login);
+
+  if (data.login.includes("admin")) {
+    localStorage.setItem("role", "ADMIN");
+  } else {
+    localStorage.setItem("role", "USER");
+  }
+
+  window.location.href = "/listagem-obras";
+});
+};
 
   cancelar = () => {
     this.setState({
