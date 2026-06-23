@@ -1,11 +1,18 @@
 import React from "react";
 import { useParams, useNavigate } from "react-router-dom";
-
 import Card from "../components/card";
 import { mensagemSucesso, mensagemErro } from "../components/toastr";
 import axios, { API_URLS } from "../config/axios";
 
-import { Button, Stack, IconButton } from "@mui/material";
+import {
+Button,
+Stack,
+IconButton,
+Menu,
+MenuItem,
+Chip
+} from "@mui/material";
+
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import DeleteIcon from "@mui/icons-material/Delete";
 import ArrowBackIosIcon from "@mui/icons-material/ArrowBack";
@@ -16,290 +23,765 @@ import DialogContent from "@mui/material/DialogContent";
 import DialogContentText from "@mui/material/DialogContentText";
 import DialogTitle from "@mui/material/DialogTitle";
 
+import { toTitleCase } from "../utils/formatadores";
+
 const obrasURL = `${API_URLS}/obras`;
 const exemplaresURL = `${API_URLS}/exemplares`;
 
+const formatArrayTitleCase = (arr) => {
+if (!arr || arr.length === 0) return [];
+return arr.map(toTitleCase);
+};
+
+const STATUS = {
+DISPONIVEL: 1,
+RESERVADO: 2,
+EM_POSSE: 3,
+EM_ATRASO: 4,
+EXTRAVIADO: 5,
+DANIFICADO: 6,
+};
+
 function PerfilObra() {
 
-  const { id } = useParams();
-  const navigate = useNavigate();
+const { id } = useParams();
 
-  const voltar = () => navigate("/listagem-obras");
+const navigate = useNavigate();
 
-  const [obra, setObra] = React.useState(null);
-  const [exemplares, setExemplares] = React.useState([]);
-  const [openExcluirObra, setOpenExcluirObra] = React.useState(false);
-  const [openExcluirExemplar, setOpenExcluirExemplar] = React.useState(false);
-  const [exemplarSelecionado, setExemplarSelecionado] = React.useState(null);
+const [obra, setObra] = React.useState(null);
 
-  React.useEffect(() => {
+const [exemplares, setExemplares] = React.useState([]);
 
-    axios.get(`${obrasURL}/${id}`)
-      .then((res) => {
-        setObra(res.data);
-      })
-      .catch(() => {
-        mensagemErro("Erro ao carregar obra.");
-      });
+const [openExcluirObra, setOpenExcluirObra] =
+React.useState(false);
 
-    axios.get(exemplaresURL)
-      .then((res) => {
+const [openExcluirExemplar, setOpenExcluirExemplar] =
+React.useState(false);
 
-        const lista = (res.data || []).filter(
-          (exemplar) => exemplar.idObra === Number(id)
-        );
+const [exemplarSelecionado, setExemplarSelecionado] =
+React.useState(null);
 
-        setExemplares(lista);
+const [anchorStatus, setAnchorStatus] =
+React.useState(null);
 
-      })
-      .catch(() => {
-        setExemplares([]);
-      });
+const [exemplarStatusSelecionado,
+setExemplarStatusSelecionado] =
+React.useState(null);
 
-  }, [id]);
+const voltar =
+() => navigate("/listagem-obras");
 
-  const editar = () => navigate(`/cadastro-obra/${id}`);
+const editar =
+() => navigate(`/cadastro-obra/${id}`);
 
-  const cadastrarExemplar = () =>
-    navigate(`/cadastro-exemplar?idObra=${obra.id}`);
+const cadastrarExemplar =
+() => navigate(`/cadastro-exemplar?idObra=${id}`);
 
-  const verExemplar = (idExemplar) =>
-    navigate(`/perfil-exemplar/${idExemplar}`);
+const editarExemplar =
+(idExemplar) =>
+navigate(`/cadastro-exemplar/${idExemplar}`);
 
-  const excluirObra = async () => {
+React.useEffect(() => {
+carregar();
+}, [id]);
 
-    await axios.delete(`${obrasURL}/${id}`)
-      .then(() => {
+const carregar = async () => {
 
-        mensagemSucesso("Obra excluída com sucesso!");
-        navigate("/listagem-obras");
+try {
 
-      })
-      .catch(() => {
+  const obraResponse =
+    await axios.get(`${obrasURL}/${id}`);
 
-        mensagemErro("Erro ao excluir a obra");
+  setObra(
+    obraResponse.data
+  );
 
-      })
-      .finally(() => {
+  const exemplaresResponse =
+    await axios.get(exemplaresURL);
 
-        setOpenExcluirObra(false);
+  setExemplares(
+    (exemplaresResponse.data || []).filter(
+      (e) => e.idObra === Number(id)
+    )
+  );
 
-      });
+} catch {
 
-  };
+  mensagemErro(
+    "Erro ao carregar dados."
+  );
 
-  const excluirExemplar = async () => {
+}
 
-    if (!exemplarSelecionado) {
-      return;
+
+};
+
+const obterCorStatus = (idStatus) => {
+
+
+switch (idStatus) {
+
+  case STATUS.DISPONIVEL:
+    return "success";
+
+  case STATUS.RESERVADO:
+    return "warning";
+
+  case STATUS.EM_POSSE:
+    return "primary";
+
+  case STATUS.EM_ATRASO:
+    return "error";
+
+  case STATUS.EXTRAVIADO:
+    return "default";
+
+  case STATUS.DANIFICADO:
+    return "secondary";
+
+  default:
+    return "default";
+}
+
+
+};
+
+const obterStatusPermitidos = (exemplar) => {
+
+
+const atual =
+  exemplar.idStatusExemplar;
+
+switch (atual) {
+
+  case STATUS.DISPONIVEL:
+
+    return [
+      {
+        id: STATUS.EXTRAVIADO,
+        nome: "Extraviado"
+      },
+      {
+        id: STATUS.DANIFICADO,
+        nome: "Danificado"
+      }
+    ];
+
+  case STATUS.RESERVADO:
+
+    return [
+      {
+        id: STATUS.EXTRAVIADO,
+        nome: "Extraviado"
+      },
+      {
+        id: STATUS.DANIFICADO,
+        nome: "Danificado"
+      }
+    ];
+
+  case STATUS.EXTRAVIADO:
+
+    return [
+      {
+        id: STATUS.DISPONIVEL,
+        nome: "Disponível"
+      }
+    ];
+
+  case STATUS.DANIFICADO:
+
+    return [
+      {
+        id: STATUS.DISPONIVEL,
+        nome: "Disponível"
+      }
+    ];
+
+  default:
+    return [];
+}
+
+
+};
+
+const abrirMenuStatus =
+(event, exemplar) => {
+
+
+  setAnchorStatus(
+    event.currentTarget
+  );
+
+  setExemplarStatusSelecionado(
+    exemplar
+  );
+};
+
+
+const fecharMenuStatus = () => {
+
+
+setAnchorStatus(null);
+
+setExemplarStatusSelecionado(
+  null
+);
+
+
+};
+
+const alterarStatus = async (novoStatus) => {
+
+
+try {
+
+  const response =
+    await axios.patch(
+      `${exemplaresURL}/${exemplarStatusSelecionado.id}/status/${novoStatus}`
+    );
+
+  const exemplarAtualizado =
+    response.data;
+
+  setExemplares((lista) =>
+    lista.map((item) =>
+      item.id === exemplarAtualizado.id
+        ? exemplarAtualizado
+        : item
+    )
+  );
+
+  mensagemSucesso(
+    "Status alterado com sucesso!"
+  );
+
+} catch (error) {
+
+  mensagemErro(
+    error?.response?.data ||
+    "Erro ao alterar status."
+  );
+
+} finally {
+
+  fecharMenuStatus();
+
+}
+
+
+};
+
+const excluirObra = async () => {
+
+
+try {
+
+  await axios.delete(
+    `${obrasURL}/${id}`
+  );
+
+  mensagemSucesso(
+    "Obra excluída com sucesso!"
+  );
+
+  navigate(
+    "/listagem-obras"
+  );
+
+} catch {
+
+  mensagemErro(
+    "Erro ao excluir obra."
+  );
+
+} finally {
+
+  setOpenExcluirObra(
+    false
+  );
+
+}
+
+
+};
+
+const excluirExemplar = async () => {
+
+
+if (!exemplarSelecionado) {
+  return;
+}
+
+try {
+
+  await axios.delete(
+    `${exemplaresURL}/${exemplarSelecionado.id}`
+  );
+
+  mensagemSucesso(
+    "Exemplar excluído com sucesso!"
+  );
+
+  setExemplares((lista) =>
+    lista.filter(
+      (e) =>
+        e.id !== exemplarSelecionado.id
+    )
+  );
+
+} catch {
+
+  mensagemErro(
+    "Erro ao excluir exemplar."
+  );
+
+} finally {
+
+  setOpenExcluirExemplar(false);
+
+  setExemplarSelecionado(null);
+
+}
+
+};
+
+if (!obra) {
+return null;
+}
+
+return ( <div className="container">
+
+  <Card
+    title={
+      <Stack
+        direction="row"
+        spacing={1}
+        alignItems="center"
+      >
+
+        <IconButton
+          onClick={voltar}
+        >
+          <ArrowBackIosIcon />
+        </IconButton>
+
+        <span>
+          Perfil da Obra
+        </span>
+
+      </Stack>
     }
+  >
 
-    await axios.delete(`${exemplaresURL}/${exemplarSelecionado.id}`)
-      .then(() => {
+    <p>
+      <strong>Código:</strong>{" "}
+      {obra.id}
+    </p>
 
-        mensagemSucesso("Exemplar excluído com sucesso!");
+    <p>
+      <strong>Título:</strong>{" "}
+      {toTitleCase(
+        obra.titulo
+      )}
+    </p>
 
-        setExemplares((prev) =>
-          prev.filter((e) => e.id !== exemplarSelecionado.id)
-        );
+    <p>
+      <strong>ISBN:</strong>{" "}
+      {obra.isbn}
+    </p>
 
-      })
-      .catch(() => {
+    <p>
+      <strong>Edição:</strong>{" "}
+      {obra.edicao}
+    </p>
 
-        mensagemErro("Erro ao excluir exemplar");
+    <p>
+      <strong>Autores:</strong>{" "}
+      {obra.autores?.length
+        ? formatArrayTitleCase(
+            obra.autores
+          ).join(", ")
+        : "Nenhum Autor Cadastrado"}
+    </p>
 
-      })
-      .finally(() => {
+    <p>
+      <strong>Editoras:</strong>{" "}
+      {obra.editoras?.length
+        ? formatArrayTitleCase(
+            obra.editoras
+          ).join(", ")
+        : "Nenhuma Editora Cadastrada"}
+    </p>
 
-        setOpenExcluirExemplar(false);
-        setExemplarSelecionado(null);
+    <p>
+      <strong>Gêneros:</strong>{" "}
+      {obra.generos?.length
+        ? formatArrayTitleCase(
+            obra.generos
+          ).join(", ")
+        : "Nenhum Gênero Cadastrado"}
+    </p>
 
-      });
+    <p>
+      <strong>Idiomas:</strong>{" "}
+      {obra.idiomas?.length
+        ? formatArrayTitleCase(
+            obra.idiomas
+          ).join(", ")
+        : "Nenhum Idioma Cadastrado"}
+    </p>
 
-  };
+    <Stack
+      direction="row"
+      spacing={2}
+      mt={3}
+    >
 
-  if (!obra) {
-    return null;
-  }
+      <Button
+        variant="contained"
+        onClick={editar}
+      >
+        Editar
+      </Button>
 
-  return (
-    <div className="container">
-      <Card
-        title={
-          <Stack direction="row" spacing={1} alignItems="left">
-            <IconButton aria-label="voltar" onClick={voltar}>
-              <ArrowBackIosIcon />
-            </IconButton>
-            <span>Perfil da Obra</span>
-          </Stack>
+      <Button
+        variant="contained"
+        color="error"
+        onClick={() =>
+          setOpenExcluirObra(
+            true
+          )
         }
       >
-                <p><strong>Código:</strong> {obra.id}</p>
-        <p><strong>Título:</strong> {obra.titulo}</p>
-        <p><strong>ISBN:</strong> {obra.isbn}</p>
-        <p><strong>Edição:</strong> {obra.edicao}</p>
+        Excluir Obra
+      </Button>
 
-        <p>
-          <strong>Autores:</strong>{" "}
-          {obra.autores && obra.autores.length > 0
-            ? obra.autores.join(", ")
-            : "Nenhum autor cadastrado"}
-        </p>
+    </Stack>
 
-        <p>
-          <strong>Editoras:</strong>{" "}
-          {obra.editoras && obra.editoras.length > 0
-            ? obra.editoras.join(", ")
-            : "Nenhuma editora cadastrada"}
-        </p>
+    <hr />
 
-        <p>
-          <strong>Gêneros:</strong>{" "}
-          {obra.generos && obra.generos.length > 0
-            ? obra.generos.join(", ")
-            : "Nenhum gênero cadastrado"}
-        </p>
+    <div
+      className="d-flex justify-content-between align-items-center"
+    >
 
-        <p>
-          <strong>Idiomas:</strong>{" "}
-          {obra.idiomas && obra.idiomas.length > 0
-            ? obra.idiomas.join(", ")
-            : "Nenhum idioma cadastrado"}
-        </p>
+      <h5>
+        Exemplares
+      </h5>
 
-        <Stack direction="row" spacing={2} mt={3}>
-          <Button variant="contained" onClick={editar}>
-            Editar
-          </Button>
+      <Button
+        variant="contained"
+        color="warning"
+        onClick={
+          cadastrarExemplar
+        }
+      >
+        Novo Exemplar
+      </Button>
 
-          <Button
-            variant="contained"
-            color="error"
-            onClick={() => setOpenExcluirObra(true)}
-          >
-            Excluir Obra
-          </Button>
-        </Stack>
-
-        <hr />
-
-        <div className="d-flex justify-content-between align-items-center mt-4">
-          <h5>Exemplares</h5>
-
-          <Button
-            variant="contained"
-            color="warning"
-            onClick={cadastrarExemplar}
-          >
-            Novo Exemplar
-          </Button>
-        </div>
+    </div>
 
         <table className="table table-hover mt-3">
+
           <thead>
+
             <tr>
-              <th>ID</th>
+
+              <th>Tombo</th>
+
+              <th>Código de Barras</th>
+
+              <th>Data Aquisição</th>
+
               <th>Seção</th>
+
               <th>Status</th>
+
               <th>Ações</th>
+
             </tr>
+
           </thead>
 
           <tbody>
+
             {exemplares.length > 0 ? (
+
               exemplares.map((ex) => (
+
                 <tr key={ex.id}>
-                  <td>{ex.id}</td>
-
-                  <td>{ex.nomeSecao || "Seção não cadastrada"}</td>
-
-                  <td>{ex.nomeStatusExemplar}</td>
 
                   <td>
-                    <IconButton onClick={() => verExemplar(ex.id)}>
+                    {ex.tombo}
+                  </td>
+
+                  <td>
+                    {ex.codigoBarras}
+                  </td>
+
+                  <td>
+
+                    {ex.dataAquisicao
+                      ? new Date(
+                          ex.dataAquisicao
+                        ).toLocaleDateString(
+                          "pt-BR"
+                        )
+                      : "-"}
+
+                  </td>
+
+                  <td>
+
+                    {ex.nomeSecao
+                      ? toTitleCase(
+                          ex.nomeSecao
+                        )
+                      : "-"}
+
+                  </td>
+
+                  <td>
+
+                    <Chip
+                      label={toTitleCase(
+                        ex.nomeStatusExemplar
+                      )}
+                      color={obterCorStatus(
+                        ex.idStatusExemplar
+                      )}
+                      size="small"
+                    />
+
+                  </td>
+
+                  <td>
+
+                    <IconButton
+                      onClick={() =>
+                        editarExemplar(
+                          ex.id
+                        )
+                      }
+                      title="Visualizar"
+                    >
                       <VisibilityIcon />
                     </IconButton>
 
+                    {obterStatusPermitidos(
+                      ex
+                    ).length > 0 && (
+
+                      <Button
+                        size="small"
+                        variant="outlined"
+                        color="warning"
+                        sx={{
+                          mr: 1
+                        }}
+                        onClick={(event) =>
+                          abrirMenuStatus(
+                            event,
+                            ex
+                          )
+                        }
+                      >
+                        Status
+                      </Button>
+
+                    )}
+
                     <IconButton
                       onClick={() => {
-                        setExemplarSelecionado(ex);
-                        setOpenExcluirExemplar(true);
+
+                        setExemplarSelecionado(
+                          ex
+                        );
+
+                        setOpenExcluirExemplar(
+                          true
+                        );
+
                       }}
+                      title="Excluir"
                     >
                       <DeleteIcon />
                     </IconButton>
+
                   </td>
+
                 </tr>
+
               ))
+
             ) : (
+
               <tr>
-                <td colSpan="4" className="text-center">
-                  Nenhum exemplar cadastrado para esta obra
+
+                <td
+                  colSpan="6"
+                  className="text-center"
+                >
+                  Nenhum exemplar cadastrado.
                 </td>
+
               </tr>
+
             )}
+
           </tbody>
+
         </table>
+
+        <Menu
+          anchorEl={anchorStatus}
+          open={Boolean(anchorStatus)}
+          onClose={fecharMenuStatus}
+        >
+
+          {exemplarStatusSelecionado &&
+            obterStatusPermitidos(
+              exemplarStatusSelecionado
+            ).map((status) => (
+
+              <MenuItem
+                key={status.id}
+                onClick={() =>
+                  alterarStatus(
+                    status.id
+                  )
+                }
+              >
+                {status.nome}
+              </MenuItem>
+
+            ))}
+
+        </Menu>
 
         <Dialog
           open={openExcluirObra}
-          onClose={() => setOpenExcluirObra(false)}
+          onClose={() =>
+            setOpenExcluirObra(
+              false
+            )
+          }
         >
-          <DialogTitle>Excluir Obra</DialogTitle>
+
+          <DialogTitle>
+            Excluir Obra
+          </DialogTitle>
 
           <DialogContent>
+
             <DialogContentText>
-              Tem certeza que deseja excluir a obra{" "}
-              <strong>{obra.titulo}</strong>?
+
+              Tem certeza que deseja excluir
+              a obra{" "}
+
+              <strong>
+                {toTitleCase(
+                  obra.titulo
+                )}
+              </strong>
+
+              ?
+
             </DialogContentText>
+
           </DialogContent>
 
           <DialogActions>
-            <Button onClick={() => setOpenExcluirObra(false)}>
+
+            <Button
+              onClick={() =>
+                setOpenExcluirObra(
+                  false
+                )
+              }
+            >
               Cancelar
             </Button>
 
             <Button
               color="error"
               variant="contained"
-              onClick={excluirObra}
+              onClick={
+                excluirObra
+              }
             >
               Excluir
             </Button>
+
           </DialogActions>
+
         </Dialog>
 
         <Dialog
-          open={openExcluirExemplar}
-          onClose={() => setOpenExcluirExemplar(false)}
+          open={
+            openExcluirExemplar
+          }
+          onClose={() =>
+            setOpenExcluirExemplar(
+              false
+            )
+          }
         >
-          <DialogTitle>Excluir Exemplar</DialogTitle>
+
+          <DialogTitle>
+            Excluir Exemplar
+          </DialogTitle>
 
           <DialogContent>
+
             <DialogContentText>
-              Deseja excluir o exemplar de ID{" "}
-              <strong>{exemplarSelecionado?.id}</strong>?
+
+              Tem certeza que deseja excluir
+              o exemplar de tombo{" "}
+
+              <strong>
+                {
+                  exemplarSelecionado?.tombo
+                }
+              </strong>
+
+              ?
+
             </DialogContentText>
+
           </DialogContent>
 
           <DialogActions>
-            <Button onClick={() => setOpenExcluirExemplar(false)}>
+
+            <Button
+              onClick={() =>
+                setOpenExcluirExemplar(
+                  false
+                )
+              }
+            >
               Cancelar
             </Button>
 
             <Button
               color="error"
               variant="contained"
-              onClick={excluirExemplar}
+              onClick={
+                excluirExemplar
+              }
             >
               Excluir
             </Button>
+
           </DialogActions>
+
         </Dialog>
 
       </Card>
+
     </div>
   );
-}
 
+}
 export default PerfilObra;
+

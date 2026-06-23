@@ -19,6 +19,7 @@ import DialogTitle from '@mui/material/DialogTitle';
 
 import axios from 'axios';
 import { API_URLS } from '../config/axios';
+import { toTitleCase } from '../utils/formatadores';
 
 const baseURL = `${API_URLS}/autores`;
 
@@ -79,10 +80,11 @@ function ListagemAutores() {
 
   return (
     <div className="container">
-      <Card title="Listagem de Autores">
+      <Card title="Listagem De Autores">
         <div className="row">
           <div className="col-lg-12">
             <div className="bs-component">
+
               <button
                 type="button"
                 className="btn btn-warning"
@@ -98,10 +100,12 @@ function ListagemAutores() {
                     <th scope="col">Ações</th>
                   </tr>
                 </thead>
+
                 <tbody>
                   {dados.map((dado) => (
                     <tr key={dado.id}>
-                      <td>{dado.nome}</td>
+                      <td>{toTitleCase(dado.nome)}</td>
+
                       <td>
                         <Stack spacing={1} direction="row">
                           <IconButton
@@ -128,19 +132,22 @@ function ListagemAutores() {
         </div>
 
         <Dialog open={open} onClose={fecharConfirmacao}>
-          <DialogTitle>Confirmar exclusão</DialogTitle>
+          <DialogTitle>Confirmar Exclusão</DialogTitle>
+
           <DialogContent>
             <DialogContentText>
-              Tem certeza que deseja excluir o autor{' '}
-              <strong>{autorSelecionado?.nome}</strong>?
+              Tem Certeza Que Deseja Excluir O Autor{' '}
+              <strong>{toTitleCase(autorSelecionado?.nome)}</strong>?
               <br />
-              Essa ação não poderá ser desfeita.
+              Essa Ação Não Poderá Ser Desfeita.
             </DialogContentText>
           </DialogContent>
+
           <DialogActions>
             <Button onClick={fecharConfirmacao} color="inherit">
               Cancelar
             </Button>
+
             <Button
               onClick={excluir}
               color="error"
@@ -150,6 +157,7 @@ function ListagemAutores() {
             </Button>
           </DialogActions>
         </Dialog>
+
       </Card>
     </div>
   );

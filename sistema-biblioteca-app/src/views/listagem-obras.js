@@ -28,6 +28,7 @@ import {
 
 import axios from "../config/axios";
 import { API_URLS } from "../config/axios";
+import { toTitleCase } from "../utils/formatadores";
 
 const obrasURL = `${API_URLS}/obras`;
 
@@ -184,13 +185,12 @@ function ListagemObras() {
                 </thead>
 
                 <tbody>
-                  {obrasFiltradas.length >
-                    0 ? (
+                  {obrasFiltradas.length > 0 ? (
                     obrasFiltradas.map(
                       (obra) => (
                         <tr key={obra.id}>
                           <td>
-                            {obra.titulo}
+                            {toTitleCase(obra.titulo)}
                           </td>
 
                           <td>
@@ -202,19 +202,27 @@ function ListagemObras() {
                           </td>
 
                           <td>
-                            {obra.autores && obra.autores.length > 0 ? obra.autores.join(", "): "Não informado"}
+                            {obra.autores?.length > 0
+                              ? obra.autores.map(toTitleCase).join(", ")
+                              : "Não informado"}
                           </td>
 
                           <td>
-                            {obra.editoras && obra.editoras.length > 0 ? obra.editoras.join(", "): "Não informado"}
+                            {obra.editoras?.length > 0
+                              ? obra.editoras.map(toTitleCase).join(", ")
+                              : "Não informado"}
                           </td>
 
                           <td>
-                            {obra.generos && obra.generos.length > 0 ? obra.generos.join(", "): "Não informado"}
+                            {obra.generos?.length > 0
+                              ? obra.generos.map(toTitleCase).join(", ")
+                              : "Não informado"}
                           </td>
 
                           <td>
-                            {obra.idiomas && obra.idiomas.length > 0 ? obra.idiomas.join(", "): "Não informado"}
+                            {obra.idiomas?.length > 0
+                              ? obra.idiomas.map(toTitleCase).join(", ")
+                              : "Não informado"}
                           </td>
 
                           <td>
@@ -276,7 +284,7 @@ function ListagemObras() {
           <DialogContent>
             <DialogContentText>
               Tem certeza que deseja excluir a obra{" "}
-              <strong>{obraSelecionada?.titulo}</strong>?
+              <strong>{toTitleCase(obraSelecionada?.titulo)}</strong>?
               <br />
               Essa ação não poderá ser desfeita.
             </DialogContentText>
