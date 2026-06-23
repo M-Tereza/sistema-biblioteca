@@ -22,7 +22,12 @@ import DialogTitle from "@mui/material/DialogTitle";
 
 import axios from "axios";
 import { API_URLS } from "../config/axios";
-import { formatarCPF, formatarCEP, formatarTelefone, toTitleCase } from "../utils/formatadores";
+import {
+  formatarCPF,
+  formatarCEP,
+  formatarTelefone,
+  toTitleCase,
+} from "../utils/formatadores";
 
 const baseURL = `${API_URLS}/clientes`;
 
@@ -67,6 +72,28 @@ function PerfilCliente() {
     return `${dia}/${mes}/${ano} ${h}:${m}`;
   };
 
+  const calcularMultaAtiva = (emprestimo) => {
+    if (!emprestimo.dataPrevistaDevolucao) {
+      return "-";
+    }
+
+    const hoje = new Date();
+
+    const limite = new Date(
+      `${emprestimo.dataPrevistaDevolucao}T00:00:00`
+    );
+
+    limite.setDate(limite.getDate() + 1);
+
+    if (hoje <= limite) {
+      return "-";
+    }
+
+    return `R$ ${Number(
+      emprestimo.multa || 0
+    ).toFixed(2)}`;
+  };
+
   const excluir = async () => {
     await axios
       .delete(`${baseURL}/${id}`)
@@ -95,8 +122,38 @@ function PerfilCliente() {
           ),
         }));
       })
-      .catch(() => {
-        mensagemErro("Erro ao excluir reserva");
+      .catch((error) => {
+        mensagemErro(
+          error?.response?.data ||
+            "Erro ao excluir reserva"
+        );
+      });
+  };
+
+  const excluirEmprestimo = async (emprestimo) => {
+    if (!emprestimo) return;
+
+    await axios
+      .delete(
+        `${API_URLS}/emprestimos/${emprestimo.id}`
+      )
+      .then(() => {
+        mensagemSucesso(
+          "Empréstimo excluído com sucesso!"
+        );
+
+        setDados((prev) => ({
+          ...prev,
+          emprestimos: prev.emprestimos.filter(
+            (e) => e.id !== emprestimo.id
+          ),
+        }));
+      })
+      .catch((error) => {
+        mensagemErro(
+          error?.response?.data ||
+            "Erro ao excluir empréstimo"
+        );
       });
   };
 
@@ -134,7 +191,7 @@ function PerfilCliente() {
   const reservasAtivas = reservas.filter(
     (e) =>
       e.idStatusReserva === 1 ||
-      e.idStatusReserva === 3
+      e.idStatusReserva === 2
   );
 
   return (
@@ -185,7 +242,11 @@ function PerfilCliente() {
 
             <tr>
               <th>Telefone</th>
-              <td>{formatarTelefone(dados.telefone)}</td>
+              <td>
+                {formatarTelefone(
+                  dados.telefone
+                )}
+              </td>
             </tr>
 
             <tr>
@@ -225,11 +286,7 @@ function PerfilCliente() {
           </tbody>
         </table>
 
-        <Stack
-          direction="row"
-          spacing={2}
-          mt={3}
-        >
+        <Stack direction="row" spacing={2} mt={3}>
           <Button
             variant="contained"
             onClick={editar}
@@ -275,8 +332,8 @@ function PerfilCliente() {
               <tr>
                 <th>Obra</th>
                 <th>Data Reserva</th>
-                <th>Posição na fila</th>
-                <th>Prazo para retirada</th>
+                <th>Posição</th>
+                <th>Prazo Retirada</th>
                 <th>Status</th>
                 <th>Ações</th>
               </tr>
@@ -302,12 +359,13 @@ function PerfilCliente() {
                   </td>
 
                   <td>
-                    {toTitleCase(e.nomeStatusReserva)}
+                    {toTitleCase(
+                      e.nomeStatusReserva
+                    )}
                   </td>
 
                   <td>
                     <IconButton
-                      aria-label="delete"
                       onClick={() =>
                         excluirReserva(e)
                       }
@@ -330,19 +388,26 @@ function PerfilCliente() {
             <thead>
               <tr>
                 <th>Obra</th>
-                <th>Exemplar</th>
+                <th>Tombo</th>
                 <th>Data Empréstimo</th>
                 <th>Data Prevista Devolução</th>
                 <th>Multa Atual</th>
+                <th>Ações</th>
               </tr>
             </thead>
 
             <tbody>
               {emprestimosAtivos.map((e) => (
                 <tr key={e.id}>
-                  <td>{e.tituloObra}</td>
+                  <td>
+                    {toTitleCase(
+                      e.tituloObra
+                    )}
+                  </td>
 
-                  <td>{e.idExemplar}</td>
+                  <td>
+                    {e.tomboExemplar || "-"}
+                  </td>
 
                   <td>
                     {formatarDataHora(
@@ -357,9 +422,17 @@ function PerfilCliente() {
                   </td>
 
                   <td>
-                    R$ {Number(
-                      e.multa || 0
-                    ).toFixed(2)}
+                    {calcularMultaAtiva(e)}
+                  </td>
+
+                  <td>
+                    <IconButton
+                      onClick={() =>
+                        excluirEmprestimo(e)
+                      }
+                    >
+                      <DeleteIcon />
+                    </IconButton>
                   </td>
                 </tr>
               ))}
@@ -380,7 +453,7 @@ function PerfilCliente() {
             <thead>
               <tr>
                 <th>Obra</th>
-                <th>Exemplar</th>
+                <th>Tombo</th>
                 <th>Data Empréstimo</th>
                 <th>Data Entrega</th>
                 <th>Multa</th>
@@ -390,9 +463,15 @@ function PerfilCliente() {
             <tbody>
               {emprestimosFinalizados.map((e) => (
                 <tr key={e.id}>
-                  <td>{toTitleCase(e.tituloObra)}</td>
+                  <td>
+                    {toTitleCase(
+                      e.tituloObra
+                    )}
+                  </td>
 
-                  <td>{e.idExemplar}</td>
+                  <td>
+                    {e.tomboExemplar || "-"}
+                  </td>
 
                   <td>
                     {formatarDataHora(
@@ -427,19 +506,13 @@ function PerfilCliente() {
 
           <DialogContent>
             <DialogContentText>
-              Tem certeza que deseja excluir
-              o cliente{" "}
-              <strong>{dados.nome}</strong>?
-              <br />
-              Essa ação não poderá ser
-              desfeita.
+              Tem certeza que deseja excluir o
+              cliente <strong>{dados.nome}</strong>?
             </DialogContentText>
           </DialogContent>
 
           <DialogActions>
-            <Button
-              onClick={fecharConfirmacao}
-            >
+            <Button onClick={fecharConfirmacao}>
               Cancelar
             </Button>
 

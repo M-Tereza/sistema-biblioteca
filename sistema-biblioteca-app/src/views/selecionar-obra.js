@@ -11,6 +11,7 @@ import { API_URLS } from "../config/axios";
 import { toTitleCase } from "../utils/formatadores";
 
 const OBRAS_URL = `${API_URLS}/obras`;
+const EXEMPLARES_URL = `${API_URLS}/exemplares`;
 
 function SelecionarObra() {
   const navigate = useNavigate();
@@ -18,11 +19,26 @@ function SelecionarObra() {
   const { idCliente } = useParams();
 
   const [obras, setObras] = useState([]);
+  const [exemplares, setExemplares] = useState([]);
 
   const tipo = new URLSearchParams(location.search).get("tipo");
 
   useEffect(() => {
-    axios.get(OBRAS_URL).then((res) => setObras(res.data)).catch(() => mensagemErro("Erro ao carregar obras"));
+    async function carregar() {
+      try {
+        const [obrasRes, exemplaresRes] = await Promise.all([
+          axios.get(OBRAS_URL),
+          axios.get(EXEMPLARES_URL),
+        ]);
+
+        setObras(obrasRes.data);
+        setExemplares(exemplaresRes.data);
+      } catch {
+        mensagemErro("Erro ao carregar obras.");
+      }
+    }
+
+    carregar();
   }, []);
 
   const voltar = () => navigate(`/perfil-cliente/${idCliente}`);
@@ -32,7 +48,18 @@ function SelecionarObra() {
       navigate(`/confirmar-reserva/${idCliente}/${obra.id}`);
       return;
     }
+
     navigate(`/selecionar-exemplar/${idCliente}/${obra.id}`);
+  };
+
+  const obterTombos = (idObra) => {
+    const tombos = exemplares
+      .filter((e) => Number(e.idObra) === Number(idObra))
+      .map((e) => e.tombo);
+
+    return tombos.length > 0
+      ? tombos.join(", ")
+      : "Nenhum exemplar";
   };
 
   return (
@@ -43,7 +70,11 @@ function SelecionarObra() {
             <IconButton onClick={voltar}>
               <ArrowBackIosIcon />
             </IconButton>
-            <span>{tipo === "reserva" ? "Selecionar Obra para Reserva" : "Selecionar Obra"}</span>
+            <span>
+              {tipo === "reserva"
+                ? "Selecionar Obra para Reserva"
+                : "Selecionar Obra"}
+            </span>
           </Stack>
         }
       >
@@ -55,24 +86,32 @@ function SelecionarObra() {
               <tr>
                 <th>Título</th>
                 <th>Autores</th>
-                <th>Editoras</th>
-                <th>Gêneros</th>
-                <th>Idiomas</th>
+                <th>Tombos</th>
                 <th>Edição</th>
                 <th>Ação</th>
               </tr>
             </thead>
+
             <tbody>
               {obras.map((obra) => (
                 <tr key={obra.id}>
                   <td>{toTitleCase(obra.titulo)}</td>
-                  <td>{(toTitleCase(obra.autores) || []).join(", ")}</td>
-                  <td>{(toTitleCase(obra.editoras) || []).join(", ")}</td>
-                  <td>{(toTitleCase(obra.generos) || []).join(", ")}</td>
-                  <td>{(toTitleCase(obra.idiomas) || []).join(", ")}</td>
-                  <td>{obra.edicao}</td>
+
                   <td>
-                    <Button variant="contained" onClick={() => selecionarObra(obra)}>
+                    {obra.autores?.length
+                      ? obra.autores.map(toTitleCase).join(", ")
+                      : "Não informado"}
+                  </td>
+
+                  <td>{obterTombos(obra.id)}</td>
+
+                  <td>{obra.edicao}</td>
+
+                  <td>
+                    <Button
+                      variant="contained"
+                      onClick={() => selecionarObra(obra)}
+                    >
                       Selecionar
                     </Button>
                   </td>

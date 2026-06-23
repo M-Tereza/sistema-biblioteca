@@ -17,10 +17,11 @@ function ConfirmarEmprestimo() {
   const navigate = useNavigate();
   const { idCliente, idObra, idExemplar } = useParams();
 
-  const voltar = () => navigate(`/selecionar-exemplar/${idCliente}/${idObra}`);
-
   const [exemplar, setExemplar] = useState(null);
   const [obra, setObra] = useState(null);
+
+  const voltar = () =>
+    navigate(`/selecionar-exemplar/${idCliente}/${idObra}`);
 
   useEffect(() => {
     async function carregar() {
@@ -31,13 +32,19 @@ function ConfirmarEmprestimo() {
         const { data: obraData } = await axios.get(`${OBRAS_URL}/${ex.idObra}`);
         setObra(obraData);
       } catch {
-        mensagemErro("Erro ao carregar dados do exemplar.");
+        mensagemErro("Erro ao carregar dados.");
       }
     }
+
     carregar();
   }, [idExemplar]);
 
   async function confirmar() {
+    if (!idCliente || !idExemplar) {
+      mensagemErro("Dados inválidos para empréstimo.");
+      return;
+    }
+
     try {
       await axios.post(EMPRESTIMOS_URL, {
         idCliente: Number(idCliente),
@@ -46,8 +53,14 @@ function ConfirmarEmprestimo() {
 
       mensagemSucesso("Empréstimo registrado com sucesso!");
       navigate(`/perfil-cliente/${idCliente}`);
-    } catch {
-      mensagemErro("Erro ao registrar o empréstimo.");
+    } catch (error) {
+
+      console.error(error);
+
+      mensagemErro(
+        error?.response?.data ||
+        "Erro ao registrar o empréstimo."
+      );
     }
   }
 
@@ -64,30 +77,28 @@ function ConfirmarEmprestimo() {
       <Card
         title={
           <Stack direction="row" spacing={1} alignItems="center">
-            <IconButton aria-label="voltar" onClick={voltar}>
+            <IconButton onClick={voltar}>
               <ArrowBackIosIcon />
             </IconButton>
             <span>Confirmar Empréstimo</span>
           </Stack>
         }
       >
-        <h4 className="mb-3">Obra Selecionada</h4>
-
-        <table className="table table-bordered mb-4">
+        <h4>Obra</h4>
+        <table className="table table-bordered">
           <tbody>
             <tr><th>Título</th><td>{toTitleCase(obra.titulo)}</td></tr>
-            <tr><th>Autores</th><td>{(toTitleCase(obra.autores) || []).join(", ")}</td></tr>
-            <tr><th>Editoras</th><td>{(toTitleCase(obra.editoras) || []).join(", ")}</td></tr>
-            <tr><th>Gêneros</th><td>{(toTitleCase(obra.generos) || []).join(", ")}</td></tr>
-            <tr><th>Idiomas</th><td>{(toTitleCase(obra.idiomas) || []).join(", ")}</td></tr>
+            <tr><th>Autores</th><td>{obra.autores?.length ? obra.autores.map(toTitleCase).join(", ") : "Não informado"}</td></tr>
+            <tr><th>Editoras</th><td>{obra.editoras?.length ? obra.editoras.map(toTitleCase).join(", ") : "Não informado"}</td></tr>
+            <tr><th>Gêneros</th><td>{obra.generos?.length ? obra.generos.map(toTitleCase).join(", ") : "Não informado"}</td></tr>
+            <tr><th>Idiomas</th><td>{obra.idiomas?.length ? obra.idiomas.map(toTitleCase).join(", ") : "Não informado"}</td></tr>
           </tbody>
         </table>
 
-        <h4 className="mb-3">Exemplar Selecionado</h4>
-
-        <table className="table table-bordered mb-4">
+        <h4>Exemplar</h4>
+        <table className="table table-bordered">
           <tbody>
-            <tr><th>Código do Exemplar</th><td>{exemplar.id}</td></tr>
+            <tr><th>Tombo</th><td>{exemplar.tombo}</td></tr>
             <tr><th>Seção</th><td>{toTitleCase(exemplar.nomeSecao) || "-"}</td></tr>
             <tr><th>Status</th><td>{toTitleCase(exemplar.nomeStatusExemplar)}</td></tr>
           </tbody>
