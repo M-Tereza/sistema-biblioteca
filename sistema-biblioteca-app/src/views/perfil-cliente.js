@@ -22,6 +22,7 @@ import DialogTitle from "@mui/material/DialogTitle";
 
 import axios from "axios";
 import { API_URLS } from "../config/axios";
+import { formatarCPF, formatarCEP, formatarTelefone, toTitleCase } from "../utils/formatadores";
 
 const baseURL = `${API_URLS}/clientes`;
 
@@ -32,7 +33,7 @@ function PerfilCliente() {
   const [dados, setDados] = useState(null);
   const [open, setOpen] = useState(false);
 
-  const editar = () => navigate(`/edicao-cliente/${id}`);
+  const editar = () => navigate(`/cadastro-cliente/${id}`);
   const voltar = () => navigate("/listagem-clientes");
 
   const adicionarEmprestimo = () =>
@@ -165,7 +166,7 @@ function PerfilCliente() {
 
             <tr>
               <th>CPF</th>
-              <td>{dados.cpf}</td>
+              <td>{formatarCPF(dados.cpf)}</td>
             </tr>
 
             <tr>
@@ -184,12 +185,12 @@ function PerfilCliente() {
 
             <tr>
               <th>Telefone</th>
-              <td>{dados.telefone}</td>
+              <td>{formatarTelefone(dados.telefone)}</td>
             </tr>
 
             <tr>
               <th>CEP</th>
-              <td>{dados.cep}</td>
+              <td>{formatarCEP(dados.cep)}</td>
             </tr>
 
             <tr>
@@ -284,7 +285,7 @@ function PerfilCliente() {
             <tbody>
               {reservasAtivas.map((e) => (
                 <tr key={e.id}>
-                  <td>{e.tituloObra}</td>
+                  <td>{toTitleCase(e.tituloObra)}</td>
 
                   <td>
                     {formatarDataHora(
@@ -301,7 +302,7 @@ function PerfilCliente() {
                   </td>
 
                   <td>
-                    {e.nomeStatusReserva}
+                    {toTitleCase(e.nomeStatusReserva)}
                   </td>
 
                   <td>
@@ -389,7 +390,7 @@ function PerfilCliente() {
             <tbody>
               {emprestimosFinalizados.map((e) => (
                 <tr key={e.id}>
-                  <td>{e.tituloObra}</td>
+                  <td>{toTitleCase(e.tituloObra)}</td>
 
                   <td>{e.idExemplar}</td>
 

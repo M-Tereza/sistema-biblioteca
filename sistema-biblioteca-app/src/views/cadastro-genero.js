@@ -18,6 +18,7 @@ import "../custom.css";
 
 import axios from 'axios';
 import { API_URLS } from "../config/axios";
+import { toTitleCase } from "../utils/formatadores";
 
 const baseURL = `${API_URLS}/generos`;
 
@@ -36,7 +37,7 @@ function CadastroGenero() {
       setNome('');
     } else {
       setId(dados.id);
-      setNome(dados.nome);
+      setNome(toTitleCase(dados.nome));
     }
   }
 
@@ -54,12 +55,12 @@ function CadastroGenero() {
         await axios.post(baseURL, data, {
           headers: { "Content-Type": "application/json" }
         });
-        mensagemSucesso(`Gênero ${nome} cadastrado com sucesso!`);
+        mensagemSucesso(`Gênero ${toTitleCase(nome)} cadastrado com sucesso!`);
       } else {
         await axios.put(`${baseURL}/${idParam}`, data, {
           headers: { "Content-Type": "application/json" }
         });
-        mensagemSucesso(`Gênero ${nome} alterado com sucesso!`);
+        mensagemSucesso(`Gênero ${toTitleCase(nome)} alterado com sucesso!`);
       }
 
       navigate("/listagem-generos");

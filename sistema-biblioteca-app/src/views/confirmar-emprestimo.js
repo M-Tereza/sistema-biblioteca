@@ -7,6 +7,7 @@ import { mensagemSucesso, mensagemErro } from "../components/toastr";
 import { API_URLS } from "../config/axios";
 import { IconButton, Stack } from "@mui/material";
 import ArrowBackIosIcon from "@mui/icons-material/ArrowBack";
+import { toTitleCase } from "../utils/formatadores";
 
 const EMPRESTIMOS_URL = `${API_URLS}/emprestimos`;
 const EXEMPLARES_URL = `${API_URLS}/exemplares`;
@@ -16,8 +17,7 @@ function ConfirmarEmprestimo() {
   const navigate = useNavigate();
   const { idCliente, idObra, idExemplar } = useParams();
 
-  const voltar = () =>
-    navigate(`/selecionar-exemplar/${idCliente}/${idObra}`);
+  const voltar = () => navigate(`/selecionar-exemplar/${idCliente}/${idObra}`);
 
   const [exemplar, setExemplar] = useState(null);
   const [obra, setObra] = useState(null);
@@ -34,7 +34,6 @@ function ConfirmarEmprestimo() {
         mensagemErro("Erro ao carregar dados do exemplar.");
       }
     }
-
     carregar();
   }, [idExemplar]);
 
@@ -76,26 +75,11 @@ function ConfirmarEmprestimo() {
 
         <table className="table table-bordered mb-4">
           <tbody>
-            <tr>
-              <th>Título</th>
-              <td>{obra.titulo}</td>
-            </tr>
-            <tr>
-              <th>Autores</th>
-              <td>{(obra.autores || []).join(", ")}</td>
-            </tr>
-            <tr>
-              <th>Editoras</th>
-              <td>{(obra.editoras || []).join(", ")}</td>
-            </tr>
-            <tr>
-              <th>Gêneros</th>
-              <td>{(obra.generos || []).join(", ")}</td>
-            </tr>
-            <tr>
-              <th>Idiomas</th>
-              <td>{(obra.idiomas || []).join(", ")}</td>
-            </tr>
+            <tr><th>Título</th><td>{toTitleCase(obra.titulo)}</td></tr>
+            <tr><th>Autores</th><td>{(toTitleCase(obra.autores) || []).join(", ")}</td></tr>
+            <tr><th>Editoras</th><td>{(toTitleCase(obra.editoras) || []).join(", ")}</td></tr>
+            <tr><th>Gêneros</th><td>{(toTitleCase(obra.generos) || []).join(", ")}</td></tr>
+            <tr><th>Idiomas</th><td>{(toTitleCase(obra.idiomas) || []).join(", ")}</td></tr>
           </tbody>
         </table>
 
@@ -103,18 +87,9 @@ function ConfirmarEmprestimo() {
 
         <table className="table table-bordered mb-4">
           <tbody>
-            <tr>
-              <th>Código do Exemplar</th>
-              <td>{exemplar.id}</td>
-            </tr>
-            <tr>
-              <th>Seção</th>
-              <td>{exemplar.nomeSecao || "-"}</td>
-            </tr>
-            <tr>
-              <th>Status</th>
-              <td>{exemplar.nomeStatusExemplar}</td>
-            </tr>
+            <tr><th>Código do Exemplar</th><td>{exemplar.id}</td></tr>
+            <tr><th>Seção</th><td>{toTitleCase(exemplar.nomeSecao) || "-"}</td></tr>
+            <tr><th>Status</th><td>{toTitleCase(exemplar.nomeStatusExemplar)}</td></tr>
           </tbody>
         </table>
 

@@ -18,6 +18,7 @@ import "../custom.css";
 
 import axios from 'axios';
 import { API_URLS } from "../config/axios";
+import { toTitleCase } from "../utils/formatadores";
 
 const baseURL = `${API_URLS}/secoes`;
 
@@ -54,12 +55,12 @@ function CadastroSecao() {
         await axios.post(baseURL, data, {
           headers: { "Content-Type": "application/json" }
         });
-        mensagemSucesso(`Seção ${nome} cadastrada com sucesso!`);
+        mensagemSucesso(`Seção ${toTitleCase(nome)} cadastrada com sucesso!`);
       } else {
         await axios.put(`${baseURL}/${idParam}`, data, {
           headers: { "Content-Type": "application/json" }
         });
-        mensagemSucesso(`Seção ${nome} alterada com sucesso!`);
+        mensagemSucesso(`Seção ${toTitleCase(nome)} alterada com sucesso!`);
       }
 
       navigate("/listagem-secoes");
@@ -79,7 +80,7 @@ function CadastroSecao() {
       });
 
     setId(dados.id);
-    setNome(dados.nome);
+    setNome(toTitleCase(dados.nome));
   }
 
 

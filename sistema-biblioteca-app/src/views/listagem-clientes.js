@@ -22,6 +22,30 @@ import { API_URLS } from "../config/axios";
 
 const baseURL = `${API_URLS}/clientes`;
 
+const toTitleCase = (value) => {
+  if (!value) return "";
+  return value
+    .toLowerCase()
+    .split(" ")
+    .filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
+};
+
+const formatCPF = (value) => {
+  if (!value) return "";
+  const cpf = value.replace(/\D/g, "");
+  return cpf.padStart(11, "0").replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4");
+};
+
+const formatTelefone = (value) => {
+  if (!value) return "";
+  const tel = value.replace(/\D/g, "");
+  if (tel.length === 10) return tel.replace(/(\d{2})(\d{4})(\d{4})/, "($1) $2-$3");
+  if (tel.length === 11) return tel.replace(/(\d{2})(\d{5})(\d{4})/, "($1) $2-$3");
+  return value;
+};
+
 function ListagemClientes() {
   const navigate = useNavigate();
 
@@ -146,9 +170,9 @@ function ListagemClientes() {
                     dadosFiltrados.map((dado) => (
                       <tr key={dado.id}>
                         <td>{dado.nome}</td>
-                        <td>{dado.cpf}</td>
+                        <td>{formatCPF(dado.cpf)}</td>
                         <td>{dado.email}</td>
-                        <td>{dado.telefone}</td>
+                        <td>{formatTelefone(dado.telefone)}</td>
                         <td>
                           <Stack spacing={1} direction="row">
                             <IconButton
@@ -190,7 +214,7 @@ function ListagemClientes() {
           <DialogContent>
             <DialogContentText>
               Tem certeza que deseja excluir o cliente{" "}
-              <strong>{clienteSelecionado?.nome}</strong>?
+              <strong>{toTitleCase(clienteSelecionado?.nome)}</strong>?
               <br />
               Essa ação não poderá ser desfeita.
             </DialogContentText>

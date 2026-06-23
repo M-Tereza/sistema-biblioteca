@@ -1,23 +1,13 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-
 import Stack from "@mui/material/Stack";
-import TextField from "@mui/material/TextField";
-import { DesktopDatePicker } from "@mui/x-date-pickers/DesktopDatePicker";
-import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
-import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
-
-import "dayjs/locale/pt-br";
-
 import Card from "../components/card";
 import FormGroup from "../components/form-group";
-
 import { mensagemSucesso, mensagemErro } from "../components/toastr";
-
 import "../custom.css";
-
-import axios from 'axios';
+import axios from "axios";
 import { API_URLS } from "../config/axios";
+import { toTitleCase } from "../utils/formatadores";
 
 const baseURL = `${API_URLS}/autores`;
 
@@ -25,104 +15,54 @@ function CadastroAutor() {
   const { idParam } = useParams();
   const navigate = useNavigate();
 
-  const [id, setId] = useState('');
-  const [nome, setNome] = useState('');
+  const [id, setId] = useState("");
+  const [nome, setNome] = useState("");
 
-  const [dados, setDados] = React.useState([]);
-
-  function inicializar() {
-    if (idParam == null) {
-      setId('');
-      setNome('');
-    } else {
-      setId(dados.id);
-      setNome(dados.nome);
+  async function buscar() {
+    try {
+      const response = await axios.get(`${baseURL}/${idParam}`);
+      setId(response.data.id);
+      setNome(toTitleCase(response.data.nome) || "");
+    } catch {
+      mensagemErro("Erro ao buscar autor.");
     }
   }
 
-  const voltar = () => {
-    navigate(`/listagem-autores`);
-  };
+  useEffect(() => {
+    if (idParam) buscar();
+  }, [idParam]);
 
   async function salvar() {
-    let data = { id, nome };
-    
-    data = JSON.stringify(data);
+    const data = { id, nome };
+    const url = idParam ? `${baseURL}/${idParam}` : baseURL;
 
     try {
-      if (idParam == null) {
-        await axios.post(baseURL, data, {
-          headers: { "Content-Type": "application/json" }
-        });
-        mensagemSucesso(`Autor ${nome} cadastrado com sucesso!`);
-      } else {
-        await axios.put(`${baseURL}/${idParam}`, data, {
-          headers: { "Content-Type": "application/json" }
-        });
-        mensagemSucesso(`Autor ${nome} alterado com sucesso!`);
-      }
+      await axios[idParam ? "put" : "post"](url, data, {
+        headers: { "Content-Type": "application/json" }
+      });
 
+      mensagemSucesso(`Autor ${toTitleCase(nome)} salvo com sucesso!`);
       navigate("/listagem-autores");
-
     } catch (error) {
       mensagemErro(error.response?.data || "Erro ao salvar autor.");
     }
   }
 
-
-  async function buscar() {
-    await axios.get(`${baseURL}/${idParam}`)
-      .then(response => {
-        setDados(response.data);
-      })
-      .catch(() => {
-        mensagemErro("Erro ao buscar autor.");
-      });
-
-    setId(dados.id);
-    setNome(dados.nome);
-  }
-
-
-  useEffect(() => {
-      if (idParam) {
-        buscar();
-      } // eslint-disable-next-line
-    }, [id]);
-
-  if (!dados) return null;
-
   return (
-    <div className='container'>
-      <Card title='Cadastro de Autor'>
-        <div className='row'>
-          <div className='col-lg-12'>
-            <div className='bs-component'>
-              
-              <FormGroup label='Nome do Autor: *' htmlFor='inputNome'>
-                <input
-                  type='text'
-                  maxLength='30'
-                  id='inputNome'
-                  value={nome}
-                  className='form-control'
-                  name='nome'
-                  onChange={(e) => setNome(e.target.value)}
-                />
-              </FormGroup>
+    <div className="container">
+      <Card title="Cadastro de Autor">
+        <FormGroup label="Nome do Autor: *">
+          <input
+            value={nome}
+            onChange={(e) => setNome(e.target.value)}
+            className="form-control"
+          />
+        </FormGroup>
 
-              <Stack spacing={1} padding={1} direction="row">
-                <button onClick={salvar} type="button" className="btn btn-success">
-                  Salvar
-                </button>
-                <button onClick={voltar} type="button" className="btn btn-danger">
-                  Cancelar
-                </button>
-              </Stack>
-
-            </div>
-          </div>
-        </div>
+        <Stack spacing={1} direction="row">
+          <button className="btn btn-success" onClick={salvar}>Salvar</button>
+          <button className="btn btn-danger" onClick={() => navigate("/listagem-autores")}>Cancelar</button>
+        </Stack>
       </Card>
     </div>
   );

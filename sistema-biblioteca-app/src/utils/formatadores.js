@@ -37,6 +37,50 @@ export const normalizarStringValorMonetario = (stringValor) => {
     return stringValor;
 };
 
+export const formatarCPF = (value) => {
+  if (!value) return '';
+
+  const cpf = value.replace(/\D/g, '');
+
+  return cpf
+    .padStart(11, '0')
+    .replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+};
+
+export const formatarTelefone = (value) => {
+  if (!value) return '';
+
+  const tel = value.replace(/\D/g, '');
+
+  if (tel.length === 10) {
+    return tel.replace(/(\d{2})(\d{4})(\d{4})/, '($1) $2-$3');
+  }
+
+  if (tel.length === 11) {
+    return tel.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+  }
+
+  return value;
+};
+
+export const formatarCEP = (value) => {
+  if (!value) return '';
+
+  const cep = value.replace(/\D/g, '');
+
+  return cep.replace(/(\d{5})(\d{3})/, '$1-$2');
+};
+
+export const toTitleCase = (text) => {
+  if (!text) return '';
+
+  return text
+    .toLowerCase()
+    .split(' ')
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+};
+
 // function gerarNomePadronizado(texto) {
 //     return texto
 //       .normalize("NFD")

@@ -19,6 +19,7 @@ import DialogTitle from "@mui/material/DialogTitle";
 
 import axios from "../config/axios";
 import { API_URLS } from "../config/axios";
+import { toTitleCase } from "../utils/formatadores";
 
 const baseURL = `${API_URLS}/secoes`;
 
@@ -104,7 +105,7 @@ function ListagemSecoes() {
                 <tbody>
                   {dados.map((dado) => (
                     <tr key={dado.id}>
-                      <td>{dado.nome}</td>
+                      <td>{toTitleCase(dado.nome)}</td>
                       <td>
                         <Stack spacing={1} direction="row">
                           <IconButton
@@ -135,7 +136,7 @@ function ListagemSecoes() {
           <DialogContent>
             <DialogContentText>
               Tem certeza que deseja excluir a seção{" "}
-              <strong>{secaoSelecionada?.nome}</strong>?
+              <strong>{toTitleCase(secaoSelecionada?.nome)}</strong>?
               <br />
               Essa ação não poderá ser desfeita.
             </DialogContentText>

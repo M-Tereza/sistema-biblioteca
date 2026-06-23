@@ -21,18 +21,9 @@ function SelecionarExemplar() {
   const [obra, setObra] = useState(null);
 
   useEffect(() => {
-    axios
-      .get(`${OBRAS_URL}/${idObra}`)
-      .then((res) => setObra(res.data))
-      .catch(() => {});
-
-    axios
-      .get(EXEMPLARES_URL)
-      .then((res) =>
-        setExemplares(
-          res.data.filter((ex) => Number(ex.idObra) === Number(idObra))
-        )
-      )
+    axios.get(`${OBRAS_URL}/${idObra}`).then((res) => setObra(res.data)).catch(() => {});
+    axios.get(EXEMPLARES_URL)
+      .then((res) => setExemplares(res.data.filter((ex) => Number(ex.idObra) === Number(idObra))))
       .catch(() => mensagemErro("Erro ao carregar exemplares"));
   }, [idObra]);
 
@@ -46,9 +37,7 @@ function SelecionarExemplar() {
 
     mensagemSucesso("Exemplar selecionado — siga para confirmação");
 
-    navigate(
-      `/confirmar-emprestimo/${idCliente}/${idObra}/${exemplar.id}`
-    );
+    navigate(`/confirmar-emprestimo/${idCliente}/${idObra}/${exemplar.id}`);
   };
 
   return (

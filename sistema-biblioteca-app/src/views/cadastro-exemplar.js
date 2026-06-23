@@ -7,6 +7,7 @@ import { mensagemSucesso, mensagemErro } from "../components/toastr";
 import "../custom.css";
 import axios from "axios";
 import { API_URLS } from "../config/axios";
+import { toTitleCase } from "../utils/formatadores";
 
 const baseURL = `${API_URLS}/exemplares`;
 const secoesURL = `${API_URLS}/secoes`;
@@ -108,7 +109,7 @@ function CadastroExemplar() {
                 <select id="selectSecao" className="form-control" value={idSecao} onChange={(e) => setIdSecao(e.target.value)}>
                   <option value="">Nenhuma seção</option>
                   {secoes.map((s) => (
-                    <option key={s.id} value={s.id}>{s.nome}</option>
+                    <option key={s.id} value={s.id}>{toTitleCase(s.nome)}</option>
                   ))}
                 </select>
               </FormGroup>
