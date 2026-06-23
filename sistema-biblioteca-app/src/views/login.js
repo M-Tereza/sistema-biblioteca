@@ -16,35 +16,36 @@ class Login extends React.Component {
   };
 
   logar = () => {
-  fetch("http://localhost:8082/api/v1/usuarios/auth", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      login: this.state.login,
-      senha: this.state.senha,
-    }),
-  })
-    .then((res) => {
-      if (!res.ok) {
-        throw new Error("Login inválido");
-      }
-      return res.json();
+    fetch("http://localhost:8082/api/v1/usuarios/auth", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        login: this.state.login,
+        senha: this.state.senha,
+      }),
     })
-    .then((data) => {
-       localStorage.setItem("token", data.token);
-  localStorage.setItem("login", data.login);
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error("Login ou senha inválidos");
+        }
+        return res.json();
+      })
+      .then((data) => {
+        localStorage.setItem("token", data.token);
+        localStorage.setItem("login", data.login);
+        localStorage.setItem("role", data.role); 
 
-  if (data.login.includes("admin")) {
-    localStorage.setItem("role", "ADMIN");
-  } else {
-    localStorage.setItem("role", "USER");
-  }
+        mensagemSucesso("Login realizado com sucesso!"); 
 
-  window.location.href = "/listagem-obras";
-});
-};
+        window.location.href = "/listagem-obras";
+      })
+      .catch((error) => {
+        console.error("Erro na autenticação:", error);
+        alert(error.message || "Erro ao conectar com o servidor.");
+      });
+  };
 
   cancelar = () => {
     this.setState({

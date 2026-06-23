@@ -1,5 +1,7 @@
 import React from 'react';
 
+import { Route, Routes } from 'react-router-dom';
+
 import ListagemClientes from './views/listagem-clientes';
 import ListagemValorDiarioMultas from './views/listagem-valorDiarioMultas';
 import ListagemDuracaoPadraoEmprestimos from './views/listagem-duracaoPadraoEmprestimos';
@@ -40,308 +42,75 @@ import EdicaoExemplar from './views/edicao-exemplar';
 
 import Login from './views/login';
 
-import PrivateRoute from './components/PrivateRoute';
-
-import { Route, Routes, BrowserRouter } from 'react-router-dom';
-
 function Rotas() {
   return (
-    <BrowserRouter>
-      <Routes>
+    <Routes>
 
-        <Route path='/login' element={<Login />} />
+      <Route path="/login" element={<Login />} />
 
-        <Route
-          path='/listagem-obras'
-          element={
-            <PrivateRoute>
-              <ListagemObras />
-            </PrivateRoute>
-          }
-        />
+      <Route path="/listagem-obras" element={<ListagemObras />} />
 
-        <Route
-  path='/cadastro-cliente/:idParam?'
-  element={
-    <PrivateRoute roleRequired="ADMIN">
-      <CadastroCliente />
-    </PrivateRoute>
-  }
-/>
+      <Route path="/listagem-clientes" element={<ListagemClientes />} />
 
-       <Route
-    path='/cadastro-idioma/:idParam?'
-    element={
-    <PrivateRoute roleRequired="ADMIN">
-      <CadastroIdioma />
-    </PrivateRoute>
-        }
-        />
+      <Route path="/listagem-emprestimos" element={<ListagemEmprestimos />} />
 
-        <Route
-          path='/listagem-clientes'
-          element={
-            <PrivateRoute>
-              <ListagemClientes />
-            </PrivateRoute>
-          }
-        />
+      <Route path="/listagem-generos" element={<ListagemGeneros />} />
 
-        <Route
-          path='/listagem-emprestimos'
-          element={
-            <PrivateRoute>
-              <ListagemEmprestimos />
-            </PrivateRoute>
-          }
-        />
+      <Route path="/listagem-idiomas" element={<ListagemIdiomas />} />
 
-        <Route
-          path='/listagem-generos'
-          element={
-            <PrivateRoute>
-              <ListagemGeneros />
-            </PrivateRoute>
-          }
-        />
+      <Route path="/listagem-secoes" element={<ListagemSecoes />} />
 
-        <Route
-          path='/listagem-idiomas'
-          element={
-            <PrivateRoute>
-              <ListagemIdiomas />
-            </PrivateRoute>
-          }
-        />
+      <Route path="/listagem-autores" element={<ListagemAutores />} />
 
-        <Route
-          path='/listagem-secoes'
-          element={
-            <PrivateRoute>
-              <ListagemSecoes />
-            </PrivateRoute>
-          }
-        />
+      <Route path="/listagem-editoras" element={<ListagemEditoras />} />
 
-        <Route
-          path='/listagem-autores'
-          element={
-            <PrivateRoute>
-              <ListagemAutores />
-            </PrivateRoute>
-          }
-        />
+      <Route path="/listagem-valorDiarioMultas" element={<ListagemValorDiarioMultas />} />
 
-        <Route
-          path='/listagem-editoras'
-          element={
-            <PrivateRoute>
-              <ListagemEditoras />
-            </PrivateRoute>
-          }
-        />
+      <Route path="/listagem-duracaoPadraoEmprestimos" element={<ListagemDuracaoPadraoEmprestimos />} />
 
-        <Route
-          path='/listagem-valorDiarioMultas'
-          element={
-            <PrivateRoute>
-              <ListagemValorDiarioMultas />
-            </PrivateRoute>
-          }
-        />
+      <Route path="/listagem-duracaoPadraoReservas" element={<ListagemDuracaoPadraoReservas />} />
 
-        <Route
-          path='/listagem-duracaoPadraoEmprestimos'
-          element={
-            <PrivateRoute>
-              <ListagemDuracaoPadraoEmprestimos />
-            </PrivateRoute>
-          }
-        />
+      <Route path="/cadastro-cliente/:idParam?" element={<CadastroCliente />} />
 
-        <Route
-          path='/listagem-duracaoPadraoReservas'
-          element={
-            <PrivateRoute>
-              <ListagemDuracaoPadraoReservas />
-            </PrivateRoute>
-          }
-        />
+      <Route path="/cadastro-obra/:idParam?" element={<CadastroObra />} />
 
-        <Route
-          path='/cadastro-obra/:idParam?'
-          element={
-            <PrivateRoute roleRequired="ADMIN">
-              <CadastroObra />
-            </PrivateRoute>
-          }
-        />
+      <Route path="/cadastro-exemplar/:idParam?" element={<CadastroExemplar />} />
 
-        <Route
-          path='/cadastro-exemplar/:idParam?'
-          element={
-            <PrivateRoute roleRequired="ADMIN">
-              <CadastroExemplar />
-            </PrivateRoute>
-          }
-        />
+      <Route path="/cadastro-valorDiarioMulta/:idParam?" element={<CadastroValorDiarioMulta />} />
 
-        <Route
-          path='/cadastro-valorDiarioMulta/:idParam?'
-          element={
-            <PrivateRoute roleRequired="ADMIN">
-              <CadastroValorDiarioMulta />
-            </PrivateRoute>
-          }
-        />
+      <Route path="/cadastro-duracaoPadraoEmprestimo/:idParam?" element={<CadastroDuracaoPadraoEmprestimo />} />
 
-        <Route
-          path='/cadastro-duracaoPadraoEmprestimo/:idParam?'
-          element={
-            <PrivateRoute roleRequired="ADMIN">
-              <CadastroDuracaoPadraoEmprestimo />
-            </PrivateRoute>
-          }
-        />
+      <Route path="/cadastro-duracaoPadraoReserva/:idParam?" element={<CadastroDuracaoPadraoReserva />} />
 
-        <Route
-          path='/cadastro-duracaoPadraoReserva/:idParam?'
-          element={
-            <PrivateRoute roleRequired="ADMIN">
-              <CadastroDuracaoPadraoReserva />
-            </PrivateRoute>
-          }
-        />
+      <Route path="/cadastro-genero/:idParam?" element={<CadastroGenero />} />
 
-        <Route
-          path='/cadastro-genero/:idParam?'
-          element={
-            <PrivateRoute roleRequired="ADMIN">
-              <CadastroGenero />
-            </PrivateRoute>
-          }
-        />
+      <Route path="/cadastro-secao/:idParam?" element={<CadastroSecao />} />
 
-        <Route
-          path='/cadastro-secao/:idParam?'
-          element={
-            <PrivateRoute roleRequired="ADMIN">
-              <CadastroSecao />
-            </PrivateRoute>
-          }
-        />
+      <Route path="/cadastro-autor/:idParam?" element={<CadastroAutor />} />
 
-        <Route
-          path='/cadastro-autor/:idParam?'
-          element={
-            <PrivateRoute roleRequired="ADMIN">
-              <CadastroAutor />
-            </PrivateRoute>
-          }
-        />
+      <Route path="/cadastro-editora/:idParam?" element={<CadastroEditora />} />
 
-        <Route
-          path='/cadastro-editora/:idParam?'
-          element={
-            <PrivateRoute roleRequired="ADMIN">
-              <CadastroEditora />
-            </PrivateRoute>
-          }
-        />
+      <Route path="/relatorios" element={<Relatorios />} />
 
-        <Route
-          path='/relatorios'
-          element={
-            <PrivateRoute roleRequired="ADMIN">
-              <Relatorios />
-            </PrivateRoute>
-          }
-        />
+      <Route path="/perfil-cliente/:id" element={<PerfilCliente />} />
 
-        <Route
-          path='/perfil-cliente/:id'
-          element={
-            <PrivateRoute>
-              <PerfilCliente />
-            </PrivateRoute>
-          }
-        />
+      <Route path="/perfil-obra/:id" element={<PerfilObra />} />
 
-        <Route
-          path='/perfil-obra/:id'
-          element={
-            <PrivateRoute>
-              <PerfilObra />
-            </PrivateRoute>
-          }
-        />
+      <Route path="/perfil-exemplar/:id" element={<PerfilExemplar />} />
 
-        <Route
-          path='/perfil-exemplar/:id'
-          element={
-            <PrivateRoute>
-              <PerfilExemplar />
-            </PrivateRoute>
-          }
-        />
+      <Route path="/selecionar-exemplar/:idCliente/:idObra" element={<SelecionarExemplar />} />
 
+      <Route path="/selecionar-obra/:idCliente" element={<SelecionarObra />} />
 
-        <Route
-          path='/selecionar-exemplar/:idCliente/:idObra'
-          element={
-            <PrivateRoute>
-              <SelecionarExemplar />
-            </PrivateRoute>
-          }
-        />
+      <Route path="/confirmar-emprestimo/:idCliente/:idObra/:idExemplar" element={<ConfirmarEmprestimo />} />
 
-        <Route
-          path='/selecionar-obra/:idCliente'
-          element={
-            <PrivateRoute>
-              <SelecionarObra />
-            </PrivateRoute>
-          }
-        />
+      <Route path="/confirmar-reserva/:idCliente/:idObra" element={<ConfirmarReserva />} />
 
-        <Route
-          path='/confirmar-emprestimo/:idCliente/:idObra/:idExemplar'
-          element={
-            <PrivateRoute>
-              <ConfirmarEmprestimo />
-            </PrivateRoute>
-          }
-        />
+      <Route path="/edicao-cliente/:id" element={<EdicaoCliente />} />
 
-        <Route
-          path='/confirmar-reserva/:idCliente/:idObra'
-          element={
-            <PrivateRoute>
-              <ConfirmarReserva />
-            </PrivateRoute>
-          }
-        />
+      <Route path="/edicao-exemplar/:id" element={<EdicaoExemplar />} />
 
-        <Route
-          path='/edicao-cliente/:id'
-          element={
-            <PrivateRoute>
-              <EdicaoCliente />
-            </PrivateRoute>
-          }
-        />
-
-        <Route
-          path='/edicao-exemplar/:id'
-          element={
-            <PrivateRoute>
-              <EdicaoExemplar />
-            </PrivateRoute>
-          }
-        />
-
-      </Routes>
-    </BrowserRouter>
+    </Routes>
   );
 }
 
