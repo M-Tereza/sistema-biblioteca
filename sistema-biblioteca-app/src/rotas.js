@@ -1,7 +1,8 @@
 import React from 'react';
 
+import { Route, Routes } from 'react-router-dom';
+
 import ListagemClientes from './views/listagem-clientes';
-//import ListagemExemplares from './views/listagem-exemplares';
 import ListagemValorDiarioMultas from './views/listagem-valorDiarioMultas';
 import ListagemDuracaoPadraoEmprestimos from './views/listagem-duracaoPadraoEmprestimos';
 import ListagemDuracaoPadraoReservas from './views/listagem-duracaoPadraoReservas';
@@ -24,6 +25,7 @@ import CadastroSecao from './views/cadastro-secao';
 import CadastroIdioma from './views/cadastro-idioma';
 import CadastroAutor from './views/cadastro-autor';
 import CadastroEditora from './views/cadastro-editora';
+
 import Relatorios from './views/relatorios';
 
 import PerfilCliente from './views/perfil-cliente';
@@ -38,59 +40,77 @@ import ConfirmarReserva from './views/confirmar-reserva';
 import EdicaoCliente from './views/edicao-cliente';
 import EdicaoExemplar from './views/edicao-exemplar';
 
-import { Route, Routes, BrowserRouter } from 'react-router-dom';
+import Login from './views/login';
 
-function Rotas(props) {
+function Rotas() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path='/cadastro-cliente/:idParam?' element={<CadastroCliente />} />
-        <Route path='/cadastro-obra/:idParam?' element={<CadastroObra />} />
-        <Route path='/cadastro-exemplar/:idParam?' element={<CadastroExemplar />} />
-        <Route path='/cadastro-valorDiarioMulta/:idParam?' element={<CadastroValorDiarioMulta />} />
-        <Route path='/cadastro-duracaoPadraoEmprestimo/:idParam?' element={<CadastroDuracaoPadraoEmprestimo />} />
-        <Route path='/cadastro-duracaoPadraoReserva/:idParam?' element={<CadastroDuracaoPadraoReserva />} />
-        <Route path='/cadastro-genero/:idParam?' element={<CadastroGenero />} />
-        <Route path='/cadastro-idioma/:idParam?' element={<CadastroIdioma />} />
-        <Route path='/cadastro-secao/:idParam?' element={<CadastroSecao />} />
-        <Route path='/cadastro-autor/:idParam?' element={<CadastroAutor />} />
-        <Route path='/cadastro-editora/:idParam?' element={<CadastroEditora />} />
+    <Routes>
 
-        <Route path='/listagem-clientes' element={<ListagemClientes />} />
-        <Route path='/listagem-obras' element={<ListagemObras />} />
-        {/* <Route path='/listagem-exemplares' element={<ListagemExemplares />} /> */}
-        <Route path='/listagem-valorDiarioMultas' element={<ListagemValorDiarioMultas />} />
-        <Route path='/listagem-duracaoPadraoEmprestimos' element={<ListagemDuracaoPadraoEmprestimos />} />
-        <Route path='/listagem-duracaoPadraoReservas' element={<ListagemDuracaoPadraoReservas />} />
-        <Route path='/listagem-generos' element={<ListagemGeneros />} />
-        <Route path='/listagem-idiomas' element={<ListagemIdiomas />} />
-        <Route path='/listagem-secoes' element={<ListagemSecoes />} />
-        <Route path='/listagem-autores' element={<ListagemAutores />} />
-        <Route path='/listagem-editoras' element={<ListagemEditoras />} />
-        <Route path='/listagem-emprestimos' element={<ListagemEmprestimos />} />
-        <Route path='/relatorios' element={<Relatorios />} />
+      <Route path="/login" element={<Login />} />
 
-        <Route path='/perfil-cliente/:id' element={<PerfilCliente />} />
-        <Route path='/perfil-obra/:id' element={<PerfilObra />} />
-        <Route path='/perfil-exemplar/:id' element={<PerfilExemplar />} />
+      <Route path="/listagem-obras" element={<ListagemObras />} />
 
-        <Route path='/selecionar-exemplar/:idCliente/:idObra' element={<SelecionarExemplar />} />
-        <Route path='/selecionar-obra/:idCliente' element={<SelecionarObra />} />
+      <Route path="/listagem-clientes" element={<ListagemClientes />} />
 
-        <Route
-          path='/confirmar-emprestimo/:idCliente/:idObra/:idExemplar'
-          element={<ConfirmarEmprestimo />}
-        />
+      <Route path="/listagem-emprestimos" element={<ListagemEmprestimos />} />
 
-        <Route
-          path='/confirmar-reserva/:idCliente/:idObra'
-          element={<ConfirmarReserva />}
-        />
+      <Route path="/listagem-generos" element={<ListagemGeneros />} />
 
-        <Route path='/edicao-cliente/:id' element={<EdicaoCliente />} />
-        <Route path='/edicao-exemplar/:id' element={<EdicaoExemplar />} />
-      </Routes>
-    </BrowserRouter>
+      <Route path="/listagem-idiomas" element={<ListagemIdiomas />} />
+
+      <Route path="/listagem-secoes" element={<ListagemSecoes />} />
+
+      <Route path="/listagem-autores" element={<ListagemAutores />} />
+
+      <Route path="/listagem-editoras" element={<ListagemEditoras />} />
+
+      <Route path="/listagem-valorDiarioMultas" element={<ListagemValorDiarioMultas />} />
+
+      <Route path="/listagem-duracaoPadraoEmprestimos" element={<ListagemDuracaoPadraoEmprestimos />} />
+
+      <Route path="/listagem-duracaoPadraoReservas" element={<ListagemDuracaoPadraoReservas />} />
+
+      <Route path="/cadastro-cliente/:idParam?" element={<CadastroCliente />} />
+
+      <Route path="/cadastro-obra/:idParam?" element={<CadastroObra />} />
+
+      <Route path="/cadastro-exemplar/:idParam?" element={<CadastroExemplar />} />
+
+      <Route path="/cadastro-valorDiarioMulta/:idParam?" element={<CadastroValorDiarioMulta />} />
+
+      <Route path="/cadastro-duracaoPadraoEmprestimo/:idParam?" element={<CadastroDuracaoPadraoEmprestimo />} />
+
+      <Route path="/cadastro-duracaoPadraoReserva/:idParam?" element={<CadastroDuracaoPadraoReserva />} />
+
+      <Route path="/cadastro-genero/:idParam?" element={<CadastroGenero />} />
+
+      <Route path="/cadastro-secao/:idParam?" element={<CadastroSecao />} />
+
+      <Route path="/cadastro-autor/:idParam?" element={<CadastroAutor />} />
+
+      <Route path="/cadastro-editora/:idParam?" element={<CadastroEditora />} />
+
+      <Route path="/relatorios" element={<Relatorios />} />
+
+      <Route path="/perfil-cliente/:id" element={<PerfilCliente />} />
+
+      <Route path="/perfil-obra/:id" element={<PerfilObra />} />
+
+      <Route path="/perfil-exemplar/:id" element={<PerfilExemplar />} />
+
+      <Route path="/selecionar-exemplar/:idCliente/:idObra" element={<SelecionarExemplar />} />
+
+      <Route path="/selecionar-obra/:idCliente" element={<SelecionarObra />} />
+
+      <Route path="/confirmar-emprestimo/:idCliente/:idObra/:idExemplar" element={<ConfirmarEmprestimo />} />
+
+      <Route path="/confirmar-reserva/:idCliente/:idObra" element={<ConfirmarReserva />} />
+
+      <Route path="/edicao-cliente/:id" element={<EdicaoCliente />} />
+
+      <Route path="/edicao-exemplar/:id" element={<EdicaoExemplar />} />
+
+    </Routes>
   );
 }
 
